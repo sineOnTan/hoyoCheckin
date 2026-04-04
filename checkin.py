@@ -2,8 +2,6 @@ import requests
 import datetime
 from cookies import cookies_dict
 
-url = 'https://sg-hk4e-api.hoyolab.com/event/sol/sign?lang=en-us&act_id=e202102251931481';
-
 def build_cookie_string(cookies):
     return "; ".join([f"{key}={value}" for key, value in cookies.items()])
 
