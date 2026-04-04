@@ -54,7 +54,7 @@ def honkai_checkin():
     return game_checkin(url)
 
 def zzz_checkin():
-    url = 'https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os/sign?lang=en-us&act_id=e202406031448091'
+    url = 'https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os/sign?act_id=e202406031448091'
     print("zzz status")
     return game_checkin(url)
 
