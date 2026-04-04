@@ -16,13 +16,9 @@ headers = {
     "Cookie": build_cookie_string(cookies_dict)
 }
 
-data = {
-    "act_id": "e202102251931481"
-}
-
 def game_checkin(url):
     try:
-        response = requests.post(url, headers=headers, json=data)
+        response = requests.post(url, headers=headers)
         result = response.json()
 
         print("Time:", datetime.datetime.now())
@@ -45,7 +41,7 @@ def game_checkin(url):
 
 
 def genshin_checkin():
-    url = "https://sg-hk4e-api.hoyolab.com/event/sol/sign"
+    url = "https://sg-hk4e-api.hoyolab.com/event/sol/sign?act_id=e202102251931481"
     print("Genshin status")
     game_checkin(url)
 
@@ -54,8 +50,14 @@ def honkai_checkin():
     print("Honkai status")
     game_checkin(url)
 
+def zzz_checkin():
+    url = 'https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os/sign?lang=en-us&act_id=e202406031448091'
+    print("zzz status")
+    game_checkin(url)
+
 
 # ▶️ Run once
 if __name__ == "__main__":
     genshin_checkin()
     honkai_checkin()
+    # zzz_checkin()
