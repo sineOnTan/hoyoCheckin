@@ -1,9 +1,12 @@
+
 import requests
 import datetime
 from cookies import cookies_dict
 
+
 def build_cookie_string(cookies):
-    return "; ".join([f"{key}={value}" for key, value in cookies.items()])
+    return "; ".join(f"{key}={value}" for key, value in cookies.items())
+
 
 headers = {
     "Accept": "application/json, text/plain, */*",
@@ -13,72 +16,133 @@ headers = {
     "User-Agent": "Mozilla/5.0",
     "x-rpc-app_version": "2.34.1",
     "x-rpc-client_type": "5",
-    # "Cookie": build_cookie_string(cookies_dict) // added in the caller function (checkin_game)
 }
 
-def game_checkin(url):
+
+def game_checkin(url, extra_headers=None):
     try:
-        response = requests.post(url, headers=headers)
+        request_headers = headers.copy()
+
+        if extra_headers:
+            request_headers.update(extra_headers)
+
+        response = requests.post(
+            url,
+            headers=request_headers,
+            timeout=20
+        )
+
         result = response.json()
 
-        print("Time:", datetime.datetime.now())
+        print("\nTime:", datetime.datetime.now())
         print("Status Code:", response.status_code)
         print("Response:", result)
 
+        retcode = result.get("retcode")
         message = result.get("message", "")
 
-        if "Not logged in" in message:
-            print("❌ Cookie expired or invalid. Update your cookies.")
-            return {"error": "cookies"}
-        elif result.get("retcode") == 0:
+        if retcode == 0:
             print("✅ Check-in successful!")
-        elif result.get("retcode") == -5003:
+            return None
+
+        elif retcode == -5003:
             print("⚠️ Already checked in today.")
+            return None
+
+        elif retcode == -500012:
+            print("⚠️ Check-in event has ended or is unavailable.")
+
+        elif "Not logged in" in message:
+            print("❌ Cookie expired or invalid.")
+
+            return {"error": "cookies"}
+
         else:
-            print("ℹ️ Unknown response:", message)
-            return {"error": "uknown"}
+            print(f"❌ Unknown response: {message} ({retcode})")
+
+        return {
+            "error": "checkin_failed",
+            "retcode": retcode,
+            "message": message
+        }
+
+    except requests.exceptions.RequestException as e:
+        print("❌ Network error:", e)
+        return {"error": "network"}
 
     except Exception as e:
         print("❌ Error:", e)
         return {"error": "exception"}
 
 
+# Genshin Impact
 def genshin_checkin():
-    url = "https://sg-hk4e-api.hoyolab.com/event/sol/sign?act_id=e202102251931481"
-    print("Genshin status")
+    url = (
+        "https://sg-hk4e-api.hoyolab.com/event/sol/sign?act_id=e202102251931481"
+    )
+
+    print("\nGenshin Impact status")
     return game_checkin(url)
 
+
+# Honkai: Star Rail
 def honkai_checkin():
-    url = 'https://sg-public-api.hoyolab.com/event/luna/os/sign?act_id=e202303301540311'
-    print("Honkai status")
+    url = (
+        "https://sg-public-api.hoyolab.com/event/luna/os/sign?act_id=e202303301540311"
+    )
+
+    print("\nHonkai: Star Rail status")
     return game_checkin(url)
 
+
+# Zenless Zone Zero
 def zzz_checkin():
-    url = 'https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os/sign?act_id=e202406031448091'
-    print("zzz status")
-    return game_checkin(url)
+    url = (
+        "https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os/sign?lang=en-us&act_id=e202406031448091"
+    )
 
-def checkin_game(cookies, genshin, honkai, zzz):
+    print("\nzzz status")
+
+    return game_checkin(
+        url,
+        extra_headers={
+            "x-rpc-signgame": "zzz"
+        }
+    )
+
+
+def checkin_game(cookies, genshin=True, honkai=True, zzz=True):
+
     headers["Cookie"] = build_cookie_string(cookies)
+
     errors = []
-    if (genshin):
-        res = genshin_checkin()
-        if res is not None:
-            res["game"] = "genshin"
-            errors.append(res)
-    if (honkai):
-        res = honkai_checkin()
-        if res is not None:
-            res["game"] = "honkai"
-            errors.append(res)
-    if(zzz):
-        res = zzz_checkin()
-        if res is not None:
-            res["game"] = "zzz"
-            errors.append(res)
+
+    games = [
+        ("genshin", genshin, genshin_checkin),
+        ("honkai", honkai, honkai_checkin),
+        ("zzz", zzz, zzz_checkin),
+    ]
+
+    for game_name, enabled, checkin_function in games:
+
+        if not enabled:
+            continue
+
+        result = checkin_function()
+
+        if result is not None:
+            result["game"] = game_name
+            errors.append(result)
+
     return errors
 
 
-# ▶️ Run once
+# Run once
 if __name__ == "__main__":
-    checkin_game(cookies_dict, True, True, True)
+
+    checkin_game(
+        cookies_dict,
+        genshin=True,
+        honkai=True,
+        zzz=True
+    )
