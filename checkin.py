@@ -34,7 +34,7 @@ def game_checkin(url, extra_headers=None):
 
         result = response.json()
 
-        print("\nTime:", datetime.datetime.now())
+        print("Time:", datetime.datetime.now())
         print("Status Code:", response.status_code)
         print("Response:", result)
 
