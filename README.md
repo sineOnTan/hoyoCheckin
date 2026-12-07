@@ -1,4 +1,6 @@
-Automates check ins for hoyo games on the command line
+Automates check ins for hoyo games on the command line.
+
+Past "cookie_grabber.js" into the console to grab the majority of cookies (some are unavailable).
 
 cookies_dict = {
     "ltoken_v2": "VALUE",
