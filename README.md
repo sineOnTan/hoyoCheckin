@@ -12,3 +12,8 @@ cookies_dict = {
     "account_id_v2": "VALUE",
     "account_mid_v2": "VALUE",
 }
+
+Afterwards open task scheduler and press "Create Task".
+Some things to add are triggers and Actions.
+
+For Triggers set up a time roughly after the reset and make sure to tick "Run task as soon as possible after a scheduled start is missed" in Settings.
