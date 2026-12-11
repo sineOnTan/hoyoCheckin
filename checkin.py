@@ -110,8 +110,26 @@ def zzz_checkin():
         }
     )
 
+# Petit Planet
+def petitplanet_checkin():
+    url = (
+        "https://sg-act-public-api.hoyolab.com/"
+        "event/luna/hyg/os/sign"
+        "?lang=en-us&act_id=e202611201450041"
+    )
 
-def checkin_game(cookies, genshin=True, honkai=True, zzz=True):
+    print("\nPetit Planet status")
+
+    return game_checkin(
+        url,
+        extra_headers={
+            "x-rpc-signgame": "hyg"
+        }
+    )
+
+
+
+def checkin_game(cookies, genshin=True, honkai=True, zzz=True, pp = True):
 
     headers["Cookie"] = build_cookie_string(cookies)
 
@@ -121,6 +139,7 @@ def checkin_game(cookies, genshin=True, honkai=True, zzz=True):
         ("genshin", genshin, genshin_checkin),
         ("honkai", honkai, honkai_checkin),
         ("zzz", zzz, zzz_checkin),
+        ("petit", pp, petitplanet_checkin),
     ]
 
     for game_name, enabled, checkin_function in games:
@@ -144,5 +163,6 @@ if __name__ == "__main__":
         cookies_dict,
         genshin=True,
         honkai=True,
-        zzz=True
+        zzz=True,
+        pp=True
     )
